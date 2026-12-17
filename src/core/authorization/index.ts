@@ -18,6 +18,7 @@
 import { decode, sign, verify } from 'jsonwebtoken'
 import { Logger } from 'winston'
 
+import { RedisDeps } from '@/lib/apollo/testRedisDeps'
 import { checkUserRecord, checkIdToken, getCustomToken, getUser } from '@/lib/firebase'
 
 import { TOKEN_TOLERANCE_MINUTES } from '@/core/authorization/constants'
@@ -25,7 +26,6 @@ import { AuthTokenPayload, GetAuthTokenArgsType, RefreshAuthTokenArgsType, Token
 import { Models } from '@/core/shared/models'
 
 import { APIError } from '@/shared/errors'
-import { RedisDeps } from '@/lib/apollo/testRedisDeps'
 
 // ─── Token secret ─────────────────────────────────────────────────────────────
 const getTokenSecret = () => {
@@ -102,7 +102,8 @@ const validateAuthToken = async ({
   redisDeps?: RedisDeps
 }): Promise<AuthTokenPayload> => {
   try {
-    const decodedToken = verify(authToken, secret, { algorithms: ['RS256', 'HS256'] }) as AuthTokenPayload
+    // Internal tokens are only ever signed with RS256; accepting any other algorithm widens the attack surface
+    const decodedToken = verify(authToken, secret, { algorithms: ['RS256'] }) as AuthTokenPayload
 
     if (considerExpTolerance) {
       const minutesToExpire = (decodedToken.exp - decodedToken.iat) / 60
@@ -136,7 +137,7 @@ export const extractBearerToken = (authorization: string) => {
  * Exchanges a Firebase ID token for an internal JWT.
  * Called by the GET /auth endpoint.
  */
-export const getAuthToken = async ({ authorization, models, logger, request: _request, redisDeps: _redisDeps }: GetAuthTokenArgsType): Promise<string> => {
+export const getAuthToken = async ({ authorization, models, logger }: GetAuthTokenArgsType): Promise<string> => {
   const secret = getTokenSecret()
   const firebaseToken = extractBearerToken(authorization)
 
@@ -202,7 +203,13 @@ export const checkAuthToken = async (
   redisDeps?: RedisDeps
 ): Promise<{ user: Awaited<ReturnType<Models['User']['findById']>>; permissions: Record<string, boolean> }> => {
   const secret = getTokenSecret()
-  const { userId } = decode(authToken) as AuthTokenPayload
+  const decodedToken = authToken ? (decode(authToken) as AuthTokenPayload | null) : null
+  if (!decodedToken?.userId) {
+    throw new APIError('Authorization token missing or malformed', {
+      extensions: { code: 'UNAUTHENTICATED', http: { status: 401 } }
+    })
+  }
+  const { userId } = decodedToken
 
   const { features, tokenFb } = await validateAuthToken({
     authToken,

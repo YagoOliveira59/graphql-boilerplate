@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Schema build failed at startup: the `Role` enum used by `@role` was never defined
+- `import x from 'cjs-module'` broke under `@swc-node/register` (`esModuleInterop` was implicit only)
+- Requests without an `Authorization` header now return 401 `UNAUTHENTICATED` instead of 500
+- Docker image: base tag `node:24.19.0-alpine3.21` does not exist, and CI built a `production` stage that was not named
+- CI: lint and type check errors, missing `@types/*` packages, and tests that depended on Firebase secrets
+
+### Changed
+- Internal JWT verification accepts RS256 only (HS256 was accepted with no code path issuing it)
+- Integration tests authenticate with a signed test JWT (`createAuthenticatedUser`) and cover the unauthenticated case
+
+### Removed
+- Unused `JWT_SECRET` variable
+
 ## [1.0.0] - 2026-03-19
 
 ### Added

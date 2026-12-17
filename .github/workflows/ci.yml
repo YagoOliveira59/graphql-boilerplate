@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
 jobs:
   # ─── Lint & Type Check ────────────────────────────────────────────────────────
   lint-and-typecheck:
@@ -15,13 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.19.0'
-
-      - uses: pnpm/action-setup@v3
-        with:
-          version: 9.12.0
+          node-version-file: .nvmrc
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -39,7 +41,6 @@ jobs:
 
     services:
       mongo:
-        # TODO: Update MongoDB version to match your docker-compose.yml
         image: mongo:8.0
         ports:
           - 27017:27017
@@ -52,33 +53,36 @@ jobs:
     env:
       NODE_ENV: test
       PORT: 4000
-      # TODO: Fill in the test environment variables or use GitHub Secrets
       MONGODB_URI: mongodb://localhost:27017/graphql-boilerplate-test
       REDIS_URL: redis://localhost:6379/0
       GRAPHQL_PLAYGROUND: 'false'
       LOG_HUMAN: 'false'
-      # Firebase — use a Firebase test project or emulator
-      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-      FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
-      FIREBASE_USE_DEFAULT_SERVICE_ACCOUNT: 'false'
-      FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
-      FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
-      APP_TOKEN_SECRET: ${{ secrets.APP_TOKEN_SECRET }}
-      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      # The test suite never calls Firebase: tests sign their own internal JWTs,
+      # so a placeholder project without service account credentials is enough.
+      FIREBASE_PROJECT_ID: demo-test
+      FIREBASE_DATABASE_URL: https://demo-test.firebaseio.com
+      FIREBASE_USE_DEFAULT_SERVICE_ACCOUNT: 'true'
 
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.19.0'
-
-      - uses: pnpm/action-setup@v3
-        with:
-          version: 9.12.0
+          node-version-file: .nvmrc
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Generate a throwaway RS256 signing key
+        run: |
+          {
+            echo 'APP_TOKEN_SECRET<<EOF'
+            openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048
+            echo 'EOF'
+          } >> "$GITHUB_ENV"
 
       - name: Run tests with coverage
         run: pnpm test

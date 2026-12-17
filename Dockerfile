@@ -1,5 +1,5 @@
 ARG NODE_VERSION=24.19.0
-ARG OS_FLAVOR=alpine3.21
+ARG OS_FLAVOR=alpine3.23
 
 # ─── Development stage ────────────────────────────────────────────────────────
 FROM node:${NODE_VERSION}-${OS_FLAVOR} AS development
@@ -28,7 +28,7 @@ FROM development AS builder
 RUN pnpm build
 
 # ─── Production stage ─────────────────────────────────────────────────────────
-FROM node:${NODE_VERSION}-${OS_FLAVOR}
+FROM node:${NODE_VERSION}-${OS_FLAVOR} AS production
 WORKDIR /app
 
 ENV NODE_ENV=production

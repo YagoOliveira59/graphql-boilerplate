@@ -85,8 +85,8 @@ UserSchema.post('save', function (document, next) {
 UserSchema.post(
   'save',
   function (error: MongooseError, _document: UserDocument, next: CallbackWithoutResultAndOptionalError) {
-    // @ts-ignore — MongoServerError has a `code` property
-    if (error.name === 'MongoServerError' && error.code === 11000) {
+    // MongoServerError carries the driver error code, which MongooseError does not declare
+    if (error.name === 'MongoServerError' && (error as MongooseError & { code?: number }).code === 11000) {
       next(new GraphQLError('User already exists', { extensions: { code: 'CONFLICT', http: { status: 409 } } }))
     } else {
       next(error)

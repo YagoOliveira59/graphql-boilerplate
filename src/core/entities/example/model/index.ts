@@ -55,8 +55,8 @@ ExampleSchema.post('save', function (document, next) {
 ExampleSchema.post(
   'save',
   function (error: MongooseError, _document: ExampleDocument, next: CallbackWithoutResultAndOptionalError) {
-    // @ts-ignore
-    if (error.name === 'MongoServerError' && error.code === 11000) {
+    // MongoServerError carries the driver error code, which MongooseError does not declare
+    if (error.name === 'MongoServerError' && (error as MongooseError & { code?: number }).code === 11000) {
       next(new GraphQLError('Example already exists', { extensions: { code: 'CONFLICT', http: { status: 409 } } }))
     } else {
       next(error)

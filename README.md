@@ -272,7 +272,6 @@ See [`.env.example`](.env.example) for the full list with descriptions.
 | `FIREBASE_CLIENT_EMAIL` | If not using default SA | Firebase service account email |
 | `FIREBASE_PRIVATE_KEY` | If not using default SA | Firebase service account private key |
 | `APP_TOKEN_SECRET` | Yes | RS256 private key for internal JWTs |
-| `JWT_SECRET` | Yes | Secret for worker/service tokens |
 | `GRAPHQL_PLAYGROUND` | No | `true` to enable the GraphQL sandbox |
 | `LOG_HUMAN` | No | `true` for colored logs, `false` for JSON |
 | `EVENTS_TOPIC` | No | Pub/Sub topic name for events |

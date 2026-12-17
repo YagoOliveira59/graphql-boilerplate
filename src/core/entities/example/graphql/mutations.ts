@@ -1,8 +1,8 @@
 // ─── Example Mutation Resolvers ────────────────────────────────────────────────
 // TODO: Rename and adapt to your entity's mutation logic.
 
-import { Context } from '@/shared/types'
 import { APIError } from '@/shared/errors'
+import { Context } from '@/shared/types'
 
 // ─── Resolvers ────────────────────────────────────────────────────────────────
 

@@ -1,0 +1,6 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": ["codegen"],
+  "ignorePaths": ["node_modules/**", "build/**", "coverage/**", "generated/**", "pnpm-lock.yaml", ".env*"]
+}

@@ -23,7 +23,7 @@ import { getAuthorizationHeader, plugins, setContext } from '@/lib/apollo/utils'
 import logger from '@/lib/winston'
 
 import schema from '@/core'
-import { extractBearerToken, getAuthToken, refreshAuthToken } from '@/core/authorization'
+import { getAuthToken, refreshAuthToken } from '@/core/authorization'
 import { models } from '@/core/shared/models'
 
 import { APIError } from '@/shared/errors'
