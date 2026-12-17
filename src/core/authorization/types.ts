@@ -13,8 +13,6 @@ export type AuthTokenPayload = {
   userRole: string
   /** Firebase custom token — present for regular user sessions. */
   tokenFb?: string
-  /** Worker token — present for machine-to-machine sessions. */
-  workerToken?: string
   /** Feature permission flags. TODO: customize to your needs. */
   features?: Record<string, boolean>
   exp: number
@@ -25,15 +23,6 @@ export type AuthTokenPayload = {
 export type TokenFbPayload = {
   uid: string
   claims: { loginTime: string }
-  exp: number
-  iat: number
-}
-
-/** Payload from a decoded worker/service token. */
-export type WorkerTokenPayload = {
-  source: string
-  userId?: string
-  email?: string
   exp: number
   iat: number
 }

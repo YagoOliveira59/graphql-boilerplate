@@ -10,8 +10,6 @@ import { type Logger } from 'winston'
 import { UserDocument } from '@/core/entities/user/model/types'
 import { Models } from '@/core/shared/models'
 
-import { ALLOWED_WORKERS } from '@/shared/constants'
-
 /**
  * Extended Mongoose document type.
  * Adds tracking fields used for audit logging in pre-save hooks.
@@ -25,17 +23,11 @@ export type CustomHydratedDocument<T> = HydratedDocument<T> & {
 }
 
 /**
- * Identifies which internal service/worker made a request.
- * Populated when the request comes from a machine token (/internal endpoint).
- */
-export type WorkerSource = (typeof ALLOWED_WORKERS)[number]
-
-/**
  * GraphQL context — available in every resolver as the third argument.
  *
  * TODO: Extend this interface with additional services your project needs:
- *   - billingService: BillingService
- *   - searchService: SearchService
+ *   - emailService: EmailService
+ *   - storageService: StorageService
  *   - featureFlag: FeatureFlagContext
  *   - etc.
  */
@@ -50,6 +42,4 @@ export interface Context extends BaseContext {
   logger: Logger
   /** Feature permission flags decoded from the JWT. */
   permissions: Record<string, boolean>
-  /** Present when the request was made by an internal service, not a user. */
-  workerSource?: WorkerSource
 }
