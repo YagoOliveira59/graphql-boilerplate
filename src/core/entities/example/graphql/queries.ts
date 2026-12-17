@@ -1,8 +1,8 @@
 // ─── Example Query Resolvers ───────────────────────────────────────────────────
 // TODO: Rename and adapt to your entity's query logic.
 
-import { Context } from '@/shared/types'
 import { APIError } from '@/shared/errors'
+import { Context } from '@/shared/types'
 
 // ─── Pagination helper ────────────────────────────────────────────────────────
 const DEFAULT_PAGE = 1

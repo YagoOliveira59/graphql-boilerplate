@@ -7,8 +7,8 @@
 // TODO: Add more directives as your needs grow (e.g. @deprecated, @rateLimit, @cacheControl).
 // See: https://the-guild.dev/graphql/tools/docs/schema-directives
 
-import { defaultFieldResolver, GraphQLSchema } from 'graphql'
 import { getDirective, MapperKind, mapSchema } from '@graphql-tools/utils'
+import { defaultFieldResolver, GraphQLSchema } from 'graphql'
 
 import { APIError } from '@/shared/errors'
 import { Context } from '@/shared/types'
@@ -16,6 +16,12 @@ import { Context } from '@/shared/types'
 // ─── @role directive ──────────────────────────────────────────────────────────
 
 export const roleDirectiveTypeDefs = /* GraphQL */ `
+  "User roles, kept in sync with UserRole in src/core/entities/user/model/types.ts"
+  enum Role {
+    ADMIN
+    USER
+  }
+
   """
   Restricts access to users with the specified role.
   Roles: ADMIN | USER

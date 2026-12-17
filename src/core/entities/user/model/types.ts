@@ -18,7 +18,7 @@ export type UserShape = {
 export type UserDocument = HydratedDocument<UserShape> & {
   wasNew: boolean
   modPaths: string[]
-  // Virtuals
+  // Virtual fields
   name: string
 }
 

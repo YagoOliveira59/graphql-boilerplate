@@ -76,7 +76,7 @@ plugins.push(apolloLifecyclePlugin())
 // Runs on every GraphQL request. Extracts and validates the auth token,
 // then builds the context object passed to all resolvers.
 //
-// TODO: Extend this context with your own services (e.g. billingService, searchService).
+// TODO: Extend this context with your own services (e.g. emailService, storageService).
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const setContext: ContextFunction<[StandaloneServerContextFunctionArgument], types.Context> = async ({

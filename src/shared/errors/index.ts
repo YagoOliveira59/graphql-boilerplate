@@ -14,8 +14,8 @@ export class APIError extends GraphQLError {
   readonly options: APIErrorOptions
 
   constructor(message: string, options?: APIErrorOptions) {
-    const settedOptions = options ?? { extensions: { code: 'INTERNAL_SERVER_ERROR', http: { status: 500 } } }
-    super(message, settedOptions)
-    this.options = settedOptions
+    const resolvedOptions = options ?? { extensions: { code: 'INTERNAL_SERVER_ERROR', http: { status: 500 } } }
+    super(message, resolvedOptions)
+    this.options = resolvedOptions
   }
 }
